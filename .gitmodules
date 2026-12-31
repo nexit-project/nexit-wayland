@@ -1,0 +1,44 @@
+[submodule "wayland"]
+	path = third_party/wayland
+	url = https://gitlab.freedesktop.org/wayland/wayland.git
+	shallow = true
+[submodule "wayland-protocols"]
+	path = third_party/wayland-protocols
+	url = https://gitlab.freedesktop.org/wayland/wayland-protocols.git
+	shallow = true
+[submodule "wlroots"]
+	path = third_party/wlroots
+	url = https://gitlab.freedesktop.org/wlroots/wlroots.git
+	shallow = true
+[submodule "libxkbcommon"]
+	path = third_party/libxkbcommon
+	url = https://github.com/xkbcommon/libxkbcommon.git
+	shallow = true
+[submodule "libinput"]
+	path = third_party/libinput
+	url = https://gitlab.freedesktop.org/libinput/libinput.git
+	shallow = true
+[submodule "seatd"]
+	path = third_party/seatd
+	url = https://git.sr.ht/~kennylevinsen/seatd
+	shallow = true
+[submodule "libdrm"]
+	path = third_party/libdrm
+	url = https://gitlab.freedesktop.org/mesa/libdrm.git
+	shallow = true
+[submodule "pixman"]
+	path = third_party/pixman
+	url = https://gitlab.freedesktop.org/pixman/pixman.git
+	shallow = true
+[submodule "libdisplay-info"]
+	path = third_party/libdisplay-info
+	url = https://gitlab.freedesktop.org/emersion/libdisplay-info.git
+	shallow = true
+[submodule "libliftoff"]
+	path = third_party/libliftoff
+	url = https://gitlab.freedesktop.org/emersion/libliftoff.git
+	shallow = true
+[submodule "epoll-shim"]
+	path = third_party/epoll-shim
+	url = https://github.com/jiixyj/epoll-shim.git
+	shallow = true

@@ -1,0 +1,25 @@
+# LLVM toolchain: clang, lld and the llvm binutils.
+# To use one version of LLVM: -DLLVM_ROOT=/usr/lib/llvm-21 (FreeBSD: /usr/local/llvm21)
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES LLVM_ROOT)
+if(LLVM_ROOT)
+  set(_llvm HINTS "${LLVM_ROOT}/bin")
+endif()
+
+find_program(LLVM_CLANG clang ${_llvm} REQUIRED)
+find_program(LLVM_CLANGXX clang++ ${_llvm} REQUIRED)
+find_program(LLVM_LLD ld.lld ${_llvm} REQUIRED)
+# In the FreeBSD base system the plain names are the LLVM tools.
+find_program(LLVM_AR NAMES llvm-ar ar NAMES_PER_DIR ${_llvm} REQUIRED)
+find_program(LLVM_RANLIB NAMES llvm-ranlib ranlib NAMES_PER_DIR ${_llvm} REQUIRED)
+find_program(LLVM_NM NAMES llvm-nm nm NAMES_PER_DIR ${_llvm} REQUIRED)
+find_program(LLVM_STRIP NAMES llvm-strip strip NAMES_PER_DIR ${_llvm} REQUIRED)
+
+set(CMAKE_C_COMPILER "${LLVM_CLANG}")
+set(CMAKE_CXX_COMPILER "${LLVM_CLANGXX}")
+set(CMAKE_AR "${LLVM_AR}" CACHE FILEPATH "")
+set(CMAKE_RANLIB "${LLVM_RANLIB}" CACHE FILEPATH "")
+set(CMAKE_NM "${LLVM_NM}" CACHE FILEPATH "")
+set(CMAKE_STRIP "${LLVM_STRIP}" CACHE FILEPATH "")
+set(CMAKE_EXE_LINKER_FLAGS_INIT "-fuse-ld=lld")
+set(CMAKE_SHARED_LINKER_FLAGS_INIT "-fuse-ld=lld")
+set(CMAKE_MODULE_LINKER_FLAGS_INIT "-fuse-ld=lld")
