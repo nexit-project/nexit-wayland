@@ -136,7 +136,7 @@ Then delete `build/`, build again and commit the submodule. A new minor version 
 | Path | What it holds |
 | --- | --- |
 | `src/` | The compositor, in C++23 |
-| `session/` | The services of `launchd` on nexit, and the script that starts programs in the session |
+| `session/` | The services of `launchd` on nexit, and the script that starts the compositor as `_windowserver` |
 | `cmake/llvm.cmake` | The LLVM toolchain |
 | `cmake/deps.cmake` | How each submodule is built |
 | `cmake/nexit.cmake`, `cmake/deps-nexit.cmake` | The same when cross-compiling for nexit |
