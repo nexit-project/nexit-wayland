@@ -5,6 +5,9 @@
 #   nexit-session windowserver   prepares the screen, then is the compositor
 #   nexit-session run <program> [<argument>...]
 #                                waits for the compositor, then is that program
+#   nexit-session shell <program> [<argument>...]
+#                                the same for the desktop, which can restart the
+#                                computer or turn it off: it ends with 90 or 91
 #
 # There is no login window yet, so that person is always the first
 # administrator; NEXIT_SESSION_USER names another one.
@@ -57,6 +60,10 @@ windowserver)
 		# dmesg, the logs and on the serial console.
 		conscontrol delete ttyv0 >/dev/null 2>&1 || :
 	fi
+	# Disks that are plugged in belong to who sits at the screen. On a Mac the
+	# login window says who that is.
+	[ ! -x /usr/libexec/consoleuser ] || /usr/libexec/consoleuser set "$user" ||
+		echo "nexit-session: disks will not be for $user" >&2
 	# What an earlier one left.
 	rm -f "$runtime/$display" "$runtime/$display.lock"
 	as_user "$own,$(getent group video | cut -d: -f3)" LIBSEAT_BACKEND=seatd /usr/local/bin/nexit-compositor
@@ -69,5 +76,27 @@ run)
 	[ -e /dev/dri/card0 ] || set -- LIBGL_ALWAYS_SOFTWARE=1 "$@"
 	as_user "$own" WAYLAND_DISPLAY="$display" "$@"
 	;;
-*) die "usage: nexit-session windowserver | run <program> [<argument>...]" ;;
+shell)
+	shift
+	[ $# -gt 0 ] || die "which program?"
+	until_there 120 "$runtime/$display" || die "the compositor does not run"
+	[ -e /dev/dri/card0 ] || set -- LIBGL_ALWAYS_SOFTWARE=1 "$@"
+	(as_user "$own" WAYLAND_DISPLAY="$display" NEXIT_SESSION_LEAVES=1 "$@") &
+	child=$!
+	trap 'kill "$child" 2>/dev/null || :' HUP INT TERM
+	while :; do
+		status=0
+		wait "$child" || status=$?
+		# A signal to this script ends the waiting, not the desktop.
+		kill -0 "$child" 2>/dev/null || break
+	done
+	case $status in
+	90) /sbin/shutdown -r now ;;
+	91) /sbin/shutdown -h now ;;
+	*) exit "$status" ;;
+	esac
+	# launchd would start the desktop again before the system is down.
+	sleep 120
+	;;
+*) die "usage: nexit-session windowserver | run|shell <program> [<argument>...]" ;;
 esac
