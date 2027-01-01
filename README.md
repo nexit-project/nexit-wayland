@@ -3,7 +3,7 @@
 
 nexit is a FreeBSD-based operating system. This repository is its Wayland layer, on top of [nexit-core](https://github.com/nexit-project/nexit-core). It holds the compositor, `nexit-compositor`, built on [wlroots](https://gitlab.freedesktop.org/wlroots/wlroots), together with the Wayland libraries it needs.
 
-**Status:** a starting point. The compositor opens the screens, fills them with one color and listens on a Wayland socket. It does not show windows or handle input yet.
+**Status:** a starting point. The compositor opens the screens, fills them with one color and shows the windows of programs at the top left. It does not handle input yet.
 
 ## Place in nexit
 
@@ -13,10 +13,7 @@ nexit is a FreeBSD-based operating system. This repository is its Wayland layer,
 | **nexit-wayland** | The compositor and the Wayland libraries |
 | [nexit-core](https://github.com/nexit-project/nexit-core) | The FreeBSD kernel, `launchd` and the system services |
 
-This layer does not run on nexit-core yet. Still needed:
-
-- **In nexit-core:** the graphics drivers (`drm-kmod`) built against its kernel, and a `launchd` service for `seatd`.
-- **Here:** a cross build. nexit-core is built on Linux for FreeBSD; this repository so far builds only for the system it runs on.
+Still needed in nexit-core, for a real screen: the graphics drivers (`drm-kmod`) built against its kernel, and a `launchd` service for `seatd`.
 
 ## Get the code
 
@@ -62,6 +59,20 @@ cmake --build --preset debug
 ```
 
 The result is `build/debug/nexit-compositor`. The libraries go to `build/debug/deps`; nothing is installed in the system.
+
+### For nexit
+
+On Linux, the preset `nexit` cross-compiles the compositor for nexit, with the sysroot of [nexit-qt](https://github.com/nexit-project/nexit-qt):
+
+```sh
+sudo apt install hwdata libexpat1-dev meson
+(cd ../nexit-qt && cmake --preset default && cmake --build --preset sysroot)
+cmake --preset nexit
+cmake --build --preset nexit
+DESTDIR=~/nexit-wayland-build/nexit cmake --install ~/nexit-wayland-build
+```
+
+Here only wlroots and libliftoff come from `third_party/`. The other libraries are the same releases from FreeBSD's packages, so that the compositor and Qt share one copy.
 
 ### Options
 
@@ -125,7 +136,8 @@ Then delete `build/`, build again and commit the submodule. A new minor version 
 | `src/` | The compositor, in C++23 |
 | `cmake/llvm.cmake` | The LLVM toolchain |
 | `cmake/deps.cmake` | How each submodule is built |
-| `CMakePresets.json` | The `debug` and `release` builds |
+| `cmake/nexit.cmake`, `cmake/deps-nexit.cmake` | The same when cross-compiling for nexit |
+| `CMakePresets.json` | The `debug`, `release` and `nexit` builds |
 | `third_party/` | The submodules |
 
 ## License

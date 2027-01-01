@@ -117,8 +117,12 @@ add_library(nexit-deps INTERFACE)
 add_dependencies(nexit-deps wlroots)
 target_compile_definitions(nexit-deps INTERFACE WLR_USE_UNSTABLE)
 target_include_directories(nexit-deps SYSTEM INTERFACE
-  "${deps}/include/wlroots-0.20" "${deps}/include/pixman-1" "${deps}/include/libdrm" "${deps}/include")
+  "${CMAKE_BINARY_DIR}/protocols" "${deps}/include/wlroots-0.20" "${deps}/include/pixman-1" "${deps}/include/libdrm" "${deps}/include")
 target_link_libraries(nexit-deps INTERFACE
   "${deps}/lib/libwlroots-0.20.so" "${deps}/lib/libwayland-server.so" "${deps}/lib/libxkbcommon.so")
 # DT_RPATH, unlike RUNPATH, also holds for the libraries that wlroots loads.
 target_link_options(nexit-deps INTERFACE "LINKER:--disable-new-dtags")
+
+set(protocol_xml_dir "${deps}/share/wayland-protocols")
+set(protocol_scanner "${deps}/bin/wayland-scanner")
+set(protocol_depends wayland wayland-protocols)

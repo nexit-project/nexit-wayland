@@ -10,10 +10,23 @@
       "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": true }
     },
     { "name": "debug", "inherits": "base", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" } },
-    { "name": "release", "inherits": "base", "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" } }
+    { "name": "release", "inherits": "base", "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" } },
+    {
+      "name": "nexit",
+      "displayName": "nexit (amd64), cross-compiled on Linux",
+      "generator": "Ninja",
+      "binaryDir": "$env{HOME}/nexit-wayland-build",
+      "toolchainFile": "${sourceDir}/cmake/nexit.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_INSTALL_PREFIX": "/usr/local",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": true
+      }
+    }
   ],
   "buildPresets": [
     { "name": "debug", "configurePreset": "debug" },
-    { "name": "release", "configurePreset": "release" }
+    { "name": "release", "configurePreset": "release" },
+    { "name": "nexit", "configurePreset": "nexit" }
   ]
 }

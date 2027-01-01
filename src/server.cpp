@@ -46,6 +46,29 @@ void Output::on_destroy(void *) {
 	std::erase_if(server_.outputs_, [this](const auto &output) { return output.get() == this; });
 }
 
+Window::Window(Server &server, wlr_xdg_toplevel *toplevel)
+	: server_(server), toplevel_(toplevel),
+	  tree_(wlr_scene_xdg_surface_create(&server.scene_->tree, toplevel->base)) {
+	commit_.connect<&Window::on_commit>(toplevel->base->surface->events.commit, this);
+	map_.connect<&Window::on_map>(toplevel->base->surface->events.map, this);
+	destroy_.connect<&Window::on_destroy>(toplevel->events.destroy, this);
+}
+
+void Window::on_commit(void *) {
+	// The program waits for an answer to its first commit; 0 by 0 lets it choose its size.
+	if (toplevel_->base->initial_commit) wlr_xdg_toplevel_set_size(toplevel_, 0, 0);
+}
+
+void Window::on_map(void *) {
+	wlr_scene_node_raise_to_top(&tree_->node);
+	wlr_log(WLR_INFO, "Window mapped: %s", toplevel_->title ? toplevel_->title : "(no title)");
+}
+
+void Window::on_destroy(void *) {
+	// Destroys this object, so nothing may follow.
+	std::erase_if(server_.windows_, [this](const auto &window) { return window.get() == this; });
+}
+
 std::expected<std::unique_ptr<Server>, std::string> Server::create() {
 	std::unique_ptr<Server> server(new Server);
 	server->display_.reset(wl_display_create());
@@ -75,6 +98,10 @@ std::expected<std::unique_ptr<Server>, std::string> Server::create() {
 	server->scene_.reset(wlr_scene_create());
 	server->scene_layout_ = wlr_scene_attach_output_layout(server->scene_.get(), server->layout_);
 	server->new_output_.connect<&Server::on_new_output>(server->backend_->events.new_output, server.get());
+
+	wlr_xdg_shell *shell = wlr_xdg_shell_create(display, 6);
+	server->new_toplevel_.connect<&Server::on_new_toplevel>(shell->events.new_toplevel, server.get());
+	wlr_screencopy_manager_v1_create(display); // screenshots, which the tests take
 	return server;
 }
 
@@ -106,6 +133,10 @@ void Server::on_new_output(void *data) {
 		return;
 	}
 	outputs_.push_back(std::make_unique<Output>(*this, output));
+}
+
+void Server::on_new_toplevel(void *data) {
+	windows_.push_back(std::make_unique<Window>(*this, static_cast<wlr_xdg_toplevel *>(data)));
 }
 
 } // namespace nexit

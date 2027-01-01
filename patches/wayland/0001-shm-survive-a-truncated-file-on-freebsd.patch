@@ -1,0 +1,18 @@
+shm: survive a truncated file on FreeBSD
+
+When a program takes away memory that the compositor draws from, the handler of
+SIGBUS puts empty memory in its place. FreeBSD only makes anonymous memory when
+the file descriptor is -1, as POSIX has it; with 0 mmap() fails, and the signal
+ends the compositor. Linux ignores the descriptor.
+
+--- a/src/wayland-shm.c
++++ b/src/wayland-shm.c
+@@ -660,7 +660,7 @@
+ 
+ 	/* This should replace the previous mapping */
+ 	if (mmap(pool->data, pool->size, PROT_READ | PROT_WRITE,
+-		 MAP_PRIVATE | MAP_FIXED | MAP_ANONYMOUS, 0, 0) == MAP_FAILED) {
++		 MAP_PRIVATE | MAP_FIXED | MAP_ANONYMOUS, -1, 0) == MAP_FAILED) {
+ 		reraise_sigbus();
+ 		return;
+ 	}

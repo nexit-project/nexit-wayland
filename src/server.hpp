@@ -32,6 +32,22 @@ private:
 	Listener frame_, request_state_, destroy_;
 };
 
+// One window of a program.
+class Window {
+public:
+	Window(Server &server, wlr_xdg_toplevel *toplevel);
+
+private:
+	void on_commit(void *);
+	void on_map(void *);
+	void on_destroy(void *);
+
+	Server &server_;
+	wlr_xdg_toplevel *toplevel_;
+	wlr_scene_tree *tree_; // the surface owns it
+	Listener commit_, map_, destroy_;
+};
+
 class Server {
 public:
 	// Opens the screens. The error says what is missing.
@@ -43,9 +59,11 @@ public:
 
 private:
 	friend class Output;
+	friend class Window;
 
 	Server() = default;
 	void on_new_output(void *data);
+	void on_new_toplevel(void *data);
 
 	// Released from the last to the first.
 	Owned<wl_display, wl_display_destroy> display_;
@@ -57,7 +75,8 @@ private:
 	wlr_scene_output_layout *scene_layout_ = nullptr; // the scene owns it
 	std::vector<std::unique_ptr<Output>> outputs_;
 	Owned<wlr_backend, wlr_backend_destroy> backend_; // its end destroys the outputs
-	Listener new_output_;
+	std::vector<std::unique_ptr<Window>> windows_;
+	Listener new_output_, new_toplevel_;
 };
 
 } // namespace nexit
