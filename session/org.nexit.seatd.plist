@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Opens the mouse, the keyboard and the graphics card for the
+	     compositor, which is not root. Only the group video may ask. -->
+	<key>Label</key>
+	<string>org.nexit.seatd</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/local/bin/seatd</string>
+		<string>-g</string>
+		<string>video</string>
+	</array>
+	<!-- nexit has one console and no others to switch to. -->
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>SEATD_VTBOUND</key>
+		<string>0</string>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/var/log/seatd.log</string>
+</dict>
+</plist>

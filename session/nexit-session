@@ -1,0 +1,73 @@
+#!/bin/sh
+# Starts a part of the graphical session as the person at the screen. Run by
+# launchd as root:
+#
+#   nexit-session windowserver   prepares the screen, then is the compositor
+#   nexit-session run <program> [<argument>...]
+#                                waits for the compositor, then is that program
+#
+# There is no login window yet, so that person is always the first
+# administrator; NEXIT_SESSION_USER names another one.
+set -eu
+
+user=${NEXIT_SESSION_USER:-admin}
+display=wayland-0
+
+die() { echo "nexit-session: $*" >&2; exit 1; }
+# until_there <seconds> <socket>
+until_there() {
+	n=$1
+	until [ -S "$2" ]; do
+		[ "$n" -gt 0 ] || return 1
+		n=$((n - 1)); sleep 1
+	done
+}
+# as_user <other groups> <program> [<argument>...], with a clean environment
+as_user() {
+	groups=$1; shift
+	cd "$home"
+	exec /usr/sbin/chroot -u "$user" -g "$gid" -G "$groups" / /usr/bin/env -i \
+		HOME="$home" USER="$user" LOGNAME="$user" SHELL="$shell" LANG=C.UTF-8 \
+		PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin \
+		XDG_RUNTIME_DIR="$runtime" XDG_SESSION_TYPE=wayland "$@"
+}
+
+entry=$(getent passwd "$user") || die "there is no user $user"
+uid=$(echo "$entry" | cut -d: -f3)
+gid=$(echo "$entry" | cut -d: -f4)
+home=$(echo "$entry" | cut -d: -f6)
+shell=$(echo "$entry" | cut -d: -f7)
+runtime=/var/run/user/$uid
+# Those of the person, as numbers with commas.
+own=$(id -G "$user" | tr ' ' ,)
+
+/usr/sbin/createhomedir -u "$user" >/dev/null 2>&1 || :
+[ -d "$home" ] || die "$user has no home directory"
+
+case ${1:-} in
+windowserver)
+	mkdir -p /var/run/user
+	install -d -o "$uid" -g "$gid" -m 700 "$runtime"
+	until_there 60 /var/run/seatd.sock || die "seatd does not run"
+	if [ -c /dev/ttyv0 ]; then
+		# As login does with the terminal it is for.
+		chown "$uid" /dev/ttyv0
+		chmod 600 /dev/ttyv0
+		# The kernel's messages would be drawn over the picture. They stay in
+		# dmesg, the logs and on the serial console.
+		conscontrol delete ttyv0 >/dev/null 2>&1 || :
+	fi
+	# What an earlier one left.
+	rm -f "$runtime/$display" "$runtime/$display.lock"
+	as_user "$own,$(getent group video | cut -d: -f3)" LIBSEAT_BACKEND=seatd /usr/local/bin/nexit-compositor
+	;;
+run)
+	shift
+	[ $# -gt 0 ] || die "which program?"
+	until_there 120 "$runtime/$display" || die "the compositor does not run"
+	# Without a graphics driver Mesa draws on the processor.
+	[ -e /dev/dri/card0 ] || set -- LIBGL_ALWAYS_SOFTWARE=1 "$@"
+	as_user "$own" WAYLAND_DISPLAY="$display" "$@"
+	;;
+*) die "usage: nexit-session windowserver | run <program> [<argument>...]" ;;
+esac

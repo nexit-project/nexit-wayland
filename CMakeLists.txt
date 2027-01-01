@@ -27,7 +27,7 @@ add_custom_command(OUTPUT "${xdg_shell}"
   COMMAND "${protocol_scanner}" server-header "${protocol_xml_dir}/stable/xdg-shell/xdg-shell.xml" "${xdg_shell}"
   DEPENDS ${protocol_depends} VERBATIM)
 
-add_executable(nexit-compositor src/main.cpp src/server.cpp "${xdg_shell}")
+add_executable(nexit-compositor src/main.cpp src/server.cpp src/input.cpp src/console.cpp "${xdg_shell}")
 target_compile_features(nexit-compositor PRIVATE cxx_std_23)
 target_compile_options(nexit-compositor PRIVATE -Wall -Wextra -Wno-unused-parameter)
 target_link_libraries(nexit-compositor PRIVATE nexit-deps)
@@ -40,3 +40,9 @@ else()
     BUILD_RPATH "${NEXIT_DEPS_PREFIX}/lib" INSTALL_RPATH "${NEXIT_DEPS_PREFIX}/lib")
 endif()
 install(TARGETS nexit-compositor)
+# The services with which launchd starts it on nexit.
+if(CMAKE_CROSSCOMPILING)
+  install(PROGRAMS session/nexit-session DESTINATION libexec)
+  install(FILES session/org.nexit.seatd.plist session/org.nextbsd.WindowServer.plist
+    DESTINATION /System/Library/LaunchDaemons)
+endif()

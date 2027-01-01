@@ -84,7 +84,7 @@ meson_dep(wayland DEPENDS ${epoll} LIBS libwayland-server.so
   OPTIONS -Dtests=false -Ddocumentation=false -Ddtd_validation=false -Dicon_directory=${share}/icons)
 meson_dep(wayland-protocols DEPENDS wayland OPTIONS -Dtests=false)
 meson_dep(libdrm OPTIONS -Dtests=false -Dman-pages=disabled -Dcairo-tests=disabled -Dvalgrind=disabled)
-meson_dep(pixman OPTIONS -Dtests=disabled -Ddemos=disabled -Dgtk=disabled -Dlibpng=disabled -Dopenmp=disabled)
+meson_dep(pixman LIBS libpixman-1.so OPTIONS -Dtests=disabled -Ddemos=disabled -Dgtk=disabled -Dlibpng=disabled -Dopenmp=disabled)
 meson_dep(libxkbcommon LIBS libxkbcommon.so
   OPTIONS -Denable-tools=false -Denable-x11=false -Denable-docs=false -Denable-wayland=false
     -Denable-xkbregistry=false -Denable-bash-completion=false
@@ -119,7 +119,8 @@ target_compile_definitions(nexit-deps INTERFACE WLR_USE_UNSTABLE)
 target_include_directories(nexit-deps SYSTEM INTERFACE
   "${CMAKE_BINARY_DIR}/protocols" "${deps}/include/wlroots-0.20" "${deps}/include/pixman-1" "${deps}/include/libdrm" "${deps}/include")
 target_link_libraries(nexit-deps INTERFACE
-  "${deps}/lib/libwlroots-0.20.so" "${deps}/lib/libwayland-server.so" "${deps}/lib/libxkbcommon.so")
+  "${deps}/lib/libwlroots-0.20.so" "${deps}/lib/libwayland-server.so" "${deps}/lib/libxkbcommon.so"
+  "${deps}/lib/libpixman-1.so")
 # DT_RPATH, unlike RUNPATH, also holds for the libraries that wlroots loads.
 target_link_options(nexit-deps INTERFACE "LINKER:--disable-new-dtags")
 

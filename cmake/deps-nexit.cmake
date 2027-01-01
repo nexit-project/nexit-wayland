@@ -133,7 +133,8 @@ target_include_directories(nexit-deps SYSTEM INTERFACE
   "${CMAKE_BINARY_DIR}/protocols" "${stage}/usr/local/include/wlroots-0.20"
   "${local}/include/pixman-1" "${local}/include/libdrm" "${local}/include")
 target_link_libraries(nexit-deps INTERFACE
-  "${stage}/usr/local/lib/libwlroots-0.20.so" "${local}/lib/libwayland-server.so" "${local}/lib/libxkbcommon.so")
+  "${stage}/usr/local/lib/libwlroots-0.20.so" "${local}/lib/libwayland-server.so" "${local}/lib/libxkbcommon.so"
+  "${local}/lib/libpixman-1.so")
 target_link_options(nexit-deps INTERFACE "LINKER:-rpath-link,${local}/lib")
 
 # The headers of wlroots include those of the protocols, made with the scanner.

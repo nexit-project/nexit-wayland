@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "input.hpp"
 #include "wayland.hpp"
 
 namespace nexit {
@@ -18,6 +19,7 @@ inline void destroy_scene(wlr_scene *scene) { wlr_scene_node_destroy(&scene->tre
 class Output {
 public:
 	Output(Server &server, wlr_output *output);
+	wlr_output *handle() const { return output_; }
 
 private:
 	void on_frame(void *);
@@ -36,16 +38,22 @@ private:
 class Window {
 public:
 	Window(Server &server, wlr_xdg_toplevel *toplevel);
+	// Gives it the size and place for what the program asked for.
+	void arrange();
 
 private:
+	friend class Server;
+
 	void on_commit(void *);
 	void on_map(void *);
+	void on_unmap(void *);
+	void on_request_fullscreen(void *);
 	void on_destroy(void *);
 
 	Server &server_;
 	wlr_xdg_toplevel *toplevel_;
 	wlr_scene_tree *tree_; // the surface owns it
-	Listener commit_, map_, destroy_;
+	Listener commit_, map_, unmap_, request_fullscreen_, destroy_;
 };
 
 class Server {
@@ -60,8 +68,15 @@ public:
 private:
 	friend class Output;
 	friend class Window;
+	friend class Input;
 
 	Server() = default;
+	// The surface at a point of the layout, and the point in it.
+	wlr_surface *surface_at(double x, double y, double *surface_x, double *surface_y);
+	void focus_at(double x, double y);
+	void focus(Window *window);
+	// The window that was opened last; none when there is none.
+	void focus_last();
 	void on_new_output(void *data);
 	void on_new_toplevel(void *data);
 
@@ -76,6 +91,8 @@ private:
 	std::vector<std::unique_ptr<Output>> outputs_;
 	Owned<wlr_backend, wlr_backend_destroy> backend_; // its end destroys the outputs
 	std::vector<std::unique_ptr<Window>> windows_;
+	Window *focused_ = nullptr;
+	std::unique_ptr<Input> input_;
 	Listener new_output_, new_toplevel_;
 };
 

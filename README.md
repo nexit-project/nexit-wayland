@@ -3,17 +3,19 @@
 
 nexit is a FreeBSD-based operating system. This repository is its Wayland layer, on top of [nexit-core](https://github.com/nexit-project/nexit-core). It holds the compositor, `nexit-compositor`, built on [wlroots](https://gitlab.freedesktop.org/wlroots/wlroots), together with the Wayland libraries it needs.
 
-**Status:** a starting point. The compositor opens the screens, fills them with one color and shows the windows of programs at the top left. It does not handle input yet.
+**Status:** early. The compositor has the screens, mouse and keyboard, the clipboard and dragging, and shows the windows of programs: at the top left, or on the whole screen when they ask for it, as the desktop does.
 
 ## Place in nexit
 
 | Layer | What it gives |
 | --- | --- |
-| Desktop (Klara) | What the user sees. To be rewritten in C++ and Qt |
+| [nexit-shell](https://github.com/nexit-project/nexit-shell) | The desktop, in C++ and Qt |
 | **nexit-wayland** | The compositor and the Wayland libraries |
 | [nexit-core](https://github.com/nexit-project/nexit-core) | The FreeBSD kernel, `launchd` and the system services |
 
-Still needed in nexit-core, for a real screen: the graphics drivers (`drm-kmod`) built against its kernel, and a `launchd` service for `seatd`.
+Still needed in nexit-core: the graphics drivers (`drm-kmod`) built against its kernel. Until then the compositor draws on the picture that UEFI set up, through the kernel's console (`src/console.cpp`).
+
+On nexit, `launchd` starts `seatd` and the compositor; see `session/`.
 
 ## Get the code
 
@@ -134,6 +136,7 @@ Then delete `build/`, build again and commit the submodule. A new minor version 
 | Path | What it holds |
 | --- | --- |
 | `src/` | The compositor, in C++23 |
+| `session/` | The services of `launchd` on nexit, and the script that starts programs in the session |
 | `cmake/llvm.cmake` | The LLVM toolchain |
 | `cmake/deps.cmake` | How each submodule is built |
 | `cmake/nexit.cmake`, `cmake/deps-nexit.cmake` | The same when cross-compiling for nexit |

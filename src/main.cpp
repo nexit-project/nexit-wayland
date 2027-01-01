@@ -1,5 +1,5 @@
-// The starting point of the nexit compositor: opens the screens, fills them with
-// one color and listens on a Wayland socket. It has no windows or input yet.
+// The nexit compositor: has the screens, the mouse and the keyboard, and shows
+// the windows of programs. One of them, on the whole screen, is the desktop.
 #include "server.hpp"
 
 int main() {

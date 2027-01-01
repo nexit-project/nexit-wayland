@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- nexit-compositor, in the place of the WindowServer. The label is
+	     NextBSD's: as long as this job is loaded, launchd does not start the
+	     text login on the screen (org.nextbsd.getty.screen). -->
+	<key>Label</key>
+	<string>org.nextbsd.WindowServer</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/local/libexec/nexit-session</string>
+		<string>windowserver</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>3</integer>
+	<key>StandardOutPath</key>
+	<string>/var/log/windowserver.log</string>
+	<key>StandardErrorPath</key>
+	<string>/var/log/windowserver.log</string>
+</dict>
+</plist>
